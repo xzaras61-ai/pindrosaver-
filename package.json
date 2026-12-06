@@ -1,0 +1,14 @@
+{
+  "name": "pindro",
+  "version": "1.0.0",
+  "description": "Pindro - Pinterest video and image downloader",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED",
+  "private": true
+}
