@@ -93,6 +93,7 @@ function makeLimiter(max) {
 }
 const dlLimited = makeLimiter(30);   // 30 link lookups per minute per visitor (as promised on the page)
 const fileLimited = makeLimiter(60); // file downloads per minute per visitor
+const checkLimited = makeLimiter(8);  // pin checks per minute per visitor
 
 const decodeEntities = s =>
   String(s).replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
@@ -368,6 +369,7 @@ function extractFromHtml(html, id) {
     else if (isHls(v) && mediaHostOk(v) && !info.derivedList.length) info.derivedList = derivedFromHls(v);
   }
   if (/video/i.test(metaContent(html, 'og:type'))) info.isVideo = true;
+  if (/player/i.test(metaContent(html, 'twitter:card'))) info.isVideo = true;
   const og = metaContent(html, 'og:image');
   if (!info.imageUrl) info.imageUrl = og;
   if (!info.thumb) info.thumb = og;
@@ -419,6 +421,21 @@ async function apiPin(id, fieldSet) {
   const code = rr && (rr.http_status || (rr.error && rr.error.http_status));
   const text = rr && rr.error ? JSON.stringify(rr.error) : '';
   if (code === 404 || code === 410 || /not.?found/i.test(text)) return { state: 'notfound' };
+  return { state: 'empty' };
+}
+
+// The public widget data that Pinterest uses for embedded pins.
+async function pidgetPin(id) {
+  const res = await fetch('https://widgets.pinterest.com/v3/pidgets/pins/info/?pin_ids=' + encodeURIComponent(id), {
+    headers: { 'user-agent': UA, 'accept': 'application/json', 'accept-language': 'en-US,en;q=0.9' },
+    signal: AbortSignal.timeout(7000)
+  });
+  if (res.status === 404 || res.status === 410) { if (res.body) res.body.cancel().catch(() => {}); return { state: 'notfound' }; }
+  if (!res.ok) { if (res.body) res.body.cancel().catch(() => {}); return { state: 'error' }; }
+  let j;
+  try { j = await res.json(); } catch (e) { return { state: 'error' }; }
+  const d = j && Array.isArray(j.data) ? j.data[0] : null;
+  if (d && typeof d === 'object') return { state: 'ok', node: d };
   return { state: 'empty' };
 }
 
@@ -494,6 +511,13 @@ async function getPin(id) {
   }
 
   if (!info || !info.videoUrl) {
+    let w;
+    try { w = await pidgetPin(id); } catch (e) { log('widget failed:', e.message); w = { state: 'error' }; }
+    note(w);
+    if (w.state === 'ok') info = mergeInfo(info, extractFromNode(w.node));
+  }
+
+  if (!info || !info.videoUrl) {
     const h = await pPage;
     note(h);
     if (h.state === 'ok') info = mergeInfo(info, extractFromHtml(h.html, id));
@@ -549,6 +573,89 @@ async function getPin(id) {
   cache.set(id, { t: Date.now(), data });
   if (cache.size > 300) cache.delete(cache.keys().next().value);
   return data;
+}
+
+/* ---------- checking tool (shows what Pinterest sends back for a pin) ---------- */
+function describeNode(node) {
+  if (!node || typeof node !== 'object') return null;
+  const lists = [];
+  walk(node, o => {
+    if (o.video_list && typeof o.video_list === 'object' && !Array.isArray(o.video_list)) {
+      lists.push(Object.keys(o.video_list).map(k => { const v = o.video_list[k] || {}; return { k, w: v.width, h: v.height, url: v.url }; }));
+    }
+  });
+  return {
+    keys: Object.keys(node).slice(0, 70),
+    is_video: node.is_video,
+    videos_is: node.videos === null ? 'null' : typeof node.videos,
+    story_pin_data: !!node.story_pin_data,
+    carousel_data: !!node.carousel_data,
+    images: node.images ? Object.keys(node.images).map(k => ({ k, url: node.images[k] && node.images[k].url })).slice(0, 8) : null,
+    video_lists: lists.slice(0, 3),
+    title: clip(firstStr(node.title, node.grid_title, node.seo_title, node.description), 80)
+  };
+}
+
+async function rawGet(url, headers) {
+  const o = {};
+  try {
+    const r = await fetch(url, { headers, redirect: 'follow', signal: AbortSignal.timeout(9000) });
+    o.status = r.status;
+    o.text = (await r.text()).slice(0, 3000000);
+  } catch (e) { o.error = String((e && e.message) || e); }
+  return o;
+}
+
+async function checkPin(id) {
+  const out = { pin_id: id, node_version: process.version, sources: {} };
+  const apiHeaders = {
+    'user-agent': UA, 'accept': 'application/json, text/javascript, */*, q=0.01', 'accept-language': 'en-US,en;q=0.9',
+    'x-requested-with': 'XMLHttpRequest', 'x-pinterest-appstate': 'active', 'referer': 'https://www.pinterest.com/'
+  };
+  for (const fieldSet of ['auth_web_main_pin', 'unauth_react_main_pin']) {
+    const data = JSON.stringify({ options: { id, field_set_key: fieldSet, noCache: true, fetch_visual_search_objects: false }, context: {} });
+    const url = 'https://www.pinterest.com/resource/PinResource/get/?source_url=' + encodeURIComponent('/pin/' + id + '/') + '&data=' + encodeURIComponent(data) + '&_=' + Date.now();
+    const r = await rawGet(url, apiHeaders);
+    const s = { status: r.status, error: r.error };
+    try { const j = JSON.parse(r.text); const rr = j.resource_response || {}; s.http_status = rr.http_status; s.has_data = !!rr.data; s.node = describeNode(rr.data); if (!rr.data) s.error_info = clip(JSON.stringify(rr.error || rr.message || ''), 200); }
+    catch (e) { if (r.text) s.not_json = clip(r.text, 120); }
+    out.sources['api_' + fieldSet] = s;
+  }
+  {
+    const r = await rawGet('https://widgets.pinterest.com/v3/pidgets/pins/info/?pin_ids=' + encodeURIComponent(id), { 'user-agent': UA, 'accept': 'application/json' });
+    const s = { status: r.status, error: r.error };
+    try { const j = JSON.parse(r.text); s.api_status = j.status; s.node = describeNode(Array.isArray(j.data) ? j.data[0] : null); }
+    catch (e) { if (r.text) s.not_json = clip(r.text, 120); }
+    out.sources.widget = s;
+  }
+  {
+    const r = await rawGet('https://www.pinterest.com/pin/' + id + '/', { 'user-agent': UA, 'accept': 'text/html,application/xhtml+xml', 'accept-language': 'en-US,en;q=0.9' });
+    const s = { status: r.status, error: r.error };
+    if (r.text) {
+      const html = r.text;
+      const flat = html.replace(/\\u002F/gi, '/').replace(/\\\//g, '/').replace(/&amp;/g, '&');
+      s.length = html.length;
+      s.og_image = metaContent(html, 'og:image');
+      s.og_video = metaContent(html, 'og:video') || metaContent(html, 'og:video:url');
+      s.og_type = metaContent(html, 'og:type');
+      s.twitter_card = metaContent(html, 'twitter:card');
+      s.twitter_player_stream = metaContent(html, 'twitter:player:stream');
+      s.has_pws_json = /__PWS_/.test(html);
+      s.ld_json_blocks = (html.match(/application\/ld\+json/g) || []).length;
+      s.video_urls_in_page = [...new Set(videoUrlsIn(flat))].slice(0, 6);
+      let found = null;
+      const re = /<script[^>]*>([\s\S]*?)<\/script>/gi; let m;
+      while ((m = re.exec(html)) && !found) {
+        const body = m[1].trim();
+        if ((body[0] !== '{' && body[0] !== '[') || body.length > 4000000) continue;
+        try { found = findPinNode(JSON.parse(body), id); } catch (e) { /* next */ }
+      }
+      s.pin_node_in_page = describeNode(found);
+      s.looks_like_login_wall = /log in|sign up/i.test(html.slice(0, 20000)) && !found;
+    }
+    out.sources.page = s;
+  }
+  return out;
 }
 
 /* ---------- routes ---------- */
@@ -661,6 +768,16 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'POST' && p === '/api/download') return await handleDownload(req, res);
     if (req.method === 'GET' && p === '/api/file') return await handleFile(req, res, url);
+    if (req.method === 'GET' && p === '/api/check') {
+      if (checkLimited(clientIp(req))) return json(res, 429, { error: MSG.rate });
+      const raw = String(url.searchParams.get('u') || '').slice(0, 2048).trim();
+      let id = /^\d{5,}$/.test(raw) ? raw : null;
+      if (!id) { const link = cleanLink(raw); if (link) { try { id = await resolvePinId(link); } catch (e) { id = null; } } }
+      if (!id) return json(res, 400, { error: MSG.badLink });
+      const body = JSON.stringify(await checkPin(id));
+      res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
+      return res.end(body);
+    }
 
     if (req.method === 'GET' || req.method === 'HEAD') {
       if (p === '/healthz') { res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end('ok'); }
