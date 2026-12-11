@@ -301,14 +301,14 @@ function extractFromNode(node) {
   }
 
   const who = node.pinner || node.origin_pinner || node.native_creator || {};
-  const title = firstStr(node.title, node.grid_title, node.seo_title, node.closeup_unified_title, node.description);
+  const title = firstStr(node.title, node.grid_title);
   let dur = (direct || hls || {}).dur || 0;
   if (!dur && node.story_pin_data && node.story_pin_data.total_video_duration) dur = +node.story_pin_data.total_video_duration || 0;
 
   const info = emptyInfo();
   info.fromNode = true;
   info.isVideo = !!(direct || hls || node.videos || node.is_video || node.story_pin_data || isVideoThumb(image) || isVideoThumb(thumb));
-  info.title = clip(title, 150);
+  info.title = clip(title, 300);
   info.creator = clip(who.full_name || who.username || '', 80);
   info.duration = dur > 1000 ? Math.round(dur / 1000) : Math.round(dur);
   info.thumb = thumb || (direct && direct.thumb) || '';
@@ -374,7 +374,6 @@ function extractFromHtml(html, id) {
   if (!info.imageUrl) info.imageUrl = og;
   if (!info.thumb) info.thumb = og;
   if (isVideoThumb(og) || isVideoThumb(info.imageUrl)) info.isVideo = true;
-  if (!info.title) info.title = clip(metaContent(html, 'og:title'), 150);
 
   // 3) a video file that shares its storage key with this pin's cover picture
   const key = keyOf(info.imageUrl) || keyOf(og);
@@ -485,8 +484,10 @@ async function bestImage(url) {
   if (base === url) return url;
   const stem = base.replace(/\.[a-z0-9]{2,4}$/i, '');
   const tries = [base, stem + '.png', stem + '.gif'];
-  for (const u of [...new Set(tries)]) if (mediaHostOk(u) && (await exists(u, 'image'))) return u;
-  return url;
+  const list = [...new Set(tries)].filter(mediaHostOk);
+  const oks = await Promise.all(list.map(u => exists(u, 'image')));
+  const i = oks.indexOf(true);
+  return i >= 0 ? list[i] : url;
 }
 
 async function getPin(id) {
@@ -497,8 +498,12 @@ async function getPin(id) {
   let info = null;
   const note = r => { seen[r.state === 'ok' ? 'ok' : r.state === 'notfound' ? 'notfound' : 'error']++; };
 
-  // The page and the data request go out together; the page is only waited for if it is needed.
-  const pPage = htmlPin(id).catch(e => { log('page failed:', e.message); return { state: 'error' }; });
+  const t0 = Date.now();
+  // The small widget request goes out together with the first data request.
+  const pWidget = pidgetPin(id).catch(e => { log('widget failed:', e.message); return { state: 'error' }; });
+  // The big pin page is only fetched if the quick requests did not give us a video.
+  let pPage = null;
+  const getPage = () => pPage || (pPage = htmlPin(id).catch(e => { log('page failed:', e.message); return { state: 'error' }; }));
 
   for (const fieldSet of ['auth_web_main_pin', 'unauth_react_main_pin']) {
     let r;
@@ -511,14 +516,13 @@ async function getPin(id) {
   }
 
   if (!info || !info.videoUrl) {
-    let w;
-    try { w = await pidgetPin(id); } catch (e) { log('widget failed:', e.message); w = { state: 'error' }; }
+    const w = await pWidget;
     note(w);
     if (w.state === 'ok') info = mergeInfo(info, extractFromNode(w.node));
   }
 
   if (!info || !info.videoUrl) {
-    const h = await pPage;
+    const h = await getPage();
     note(h);
     if (h.state === 'ok') info = mergeInfo(info, extractFromHtml(h.html, id));
   }
@@ -531,7 +535,9 @@ async function getPin(id) {
   // Find a real video file. Never fall back to the cover picture for a video.
   let videoUrl = info.videoUrl;
   if (!videoUrl) {
-    for (const u of info.derivedList) if (await exists(u, 'video')) { videoUrl = u; break; }
+    const oks = await Promise.all(info.derivedList.map(u => exists(u, 'video')));
+    const i = oks.indexOf(true);
+    if (i >= 0) videoUrl = info.derivedList[i];
   }
 
   let data;
@@ -572,6 +578,7 @@ async function getPin(id) {
 
   cache.set(id, { t: Date.now(), data });
   if (cache.size > 300) cache.delete(cache.keys().next().value);
+  log('pin ' + data.type + ' found in ' + (Date.now() - t0) + 'ms');
   return data;
 }
 
