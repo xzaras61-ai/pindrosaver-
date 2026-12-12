@@ -136,9 +136,9 @@ ol.steps .st b{display:block;font-weight:700;color:#0a0a0a}
 .pvb{box-sizing:border-box;position:relative;width:100%;aspect-ratio:var(--ar,.5625);border-radius:4px;overflow:hidden;background:#f6f7f8}
 .pvb video,.pvb img{position:absolute;left:0;top:0;width:100%;height:100%;display:block;object-fit:cover;background:transparent}
 .pvb .ph{width:100%;height:100%;background:linear-gradient(135deg,#fde1e6,#f7b9c3)}
-.pvb .pbtn{position:absolute;top:50%;left:50%;width:64px;height:64px;margin:0;padding:0;border:0;border-radius:50%;background:#fff;box-shadow:0 6px 18px rgba(10,10,10,.28);display:grid;place-items:center;cursor:pointer;transform:translate(-50%,-50%)}
+.pvb .pbtn{position:absolute;top:50%;left:50%;width:64px;height:64px;margin:0;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 4px 14px rgba(10,10,10,.22);display:grid;place-items:center;cursor:pointer;transform:translate(-50%,-50%)}
 .pvb .pbtn:active{background:#fff5f6}
-.pvb .pbtn svg{display:block;width:26px;height:26px;margin:0;fill:var(--red)}
+.pvb .pbtn svg{display:block;width:26px;height:26px;margin:0;fill:#000}
 .pvb .pbtn[hidden]{display:none}
 .rt{font-size:18px;font-weight:500;line-height:1.4;margin:16px 0 8px;color:#0a0a0a;letter-spacing:-.005em;word-break:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .info{display:flex;flex-direction:column;gap:10px;text-align:left;background:#f6f7f8;border-radius:10px;padding:12px 14px;margin-top:12px}
@@ -572,7 +572,7 @@ function render(d){
   const v=el('video');v.muted=true;v.loop=false;v.controls=false;v.playsInline=true;v.preload='metadata';v.referrerPolicy='no-referrer';
   if(thumb)v.poster=thumb;
   if(v.setAttribute){v.setAttribute('muted','');v.setAttribute('playsinline','')}
-  v.setAttribute('controlslist','nodownload nofullscreen noremoteplayback');v.disablePictureInPicture=true;
+  v.setAttribute('controlslist','nodownload noremoteplayback');v.disablePictureInPicture=true;
   v.addEventListener('loadedmetadata',()=>setAR(v.videoWidth,v.videoHeight));
   v.addEventListener('error',showThumb);
   v.src=d.preview;pvb.appendChild(v);

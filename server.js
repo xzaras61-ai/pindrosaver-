@@ -284,6 +284,13 @@ function mergeInfo(a, b) {
   };
 }
 
+// The pin's own title, wherever the pin keeps it. Never the description, the creator or a page name.
+function titleOf(node) {
+  const meta = node && node.story_pin_data && node.story_pin_data.metadata;
+  const t = firstStr(node.title, node.grid_title, node.closeup_unified_title, node.seo_title, meta && meta.pin_title);
+  return String(t || '').replace(/\s*[|\u2013-]\s*Pinterest\s*$/i, '').trim();
+}
+
 function extractFromNode(node) {
   const lists = [];
   walk(node, o => { if (o.video_list && typeof o.video_list === 'object' && !Array.isArray(o.video_list)) lists.push(o.video_list); });
@@ -301,7 +308,7 @@ function extractFromNode(node) {
   }
 
   const who = node.pinner || node.origin_pinner || node.native_creator || {};
-  const title = firstStr(node.title, node.grid_title);
+  const title = titleOf(node);
   let dur = (direct || hls || {}).dur || 0;
   if (!dur && node.story_pin_data && node.story_pin_data.total_video_duration) dur = +node.story_pin_data.total_video_duration || 0;
 
@@ -517,7 +524,7 @@ async function getPin(id) {
 
   if (!info || !info.videoUrl) {
     const w = await pWidget;
-    note(w);
+    note(w.state === 'notfound' ? { state: 'error' } : w); // the widget saying "not found" is not proof that the pin is private
     if (w.state === 'ok') info = mergeInfo(info, extractFromNode(w.node));
   }
 
@@ -538,6 +545,11 @@ async function getPin(id) {
     const oks = await Promise.all(info.derivedList.map(u => exists(u, 'video')));
     const i = oks.indexOf(true);
     if (i >= 0) videoUrl = info.derivedList[i];
+  }
+
+  if (!info.title) {
+    const w = await pWidget;
+    if (w.state === 'ok') { const wi = extractFromNode(w.node); if (wi.title) info.title = wi.title; }
   }
 
   let data;
