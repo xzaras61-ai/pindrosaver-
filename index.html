@@ -185,6 +185,35 @@ noscript p{margin:16px auto 0;max-width:700px;padding:0 20px;color:var(--red);te
 .view>main{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 #v-home>main>section:last-child{padding-bottom:14px}
 .view:not(#v-home)>main{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+/* ===== bigger screens: tablet, laptop, desktop (phones keep their own layout) ===== */
+@media(min-width:768px){
+header{padding-left:max(28px,calc((100% - 860px)/2));padding-right:max(28px,calc((100% - 860px)/2))}
+main{max-width:860px;padding:0 28px}
+.hero{padding:64px 0 56px}
+h1{font-size:clamp(38px,4.6vw,50px)}
+.tool{max-width:720px;margin-left:auto;margin-right:auto}
+#status,#result{max-width:600px;margin-left:auto;margin-right:auto}
+}
+@media(min-width:1024px){
+header{padding-top:20px;padding-bottom:20px;padding-left:max(32px,calc((100% - 1120px)/2));padding-right:max(32px,calc((100% - 1120px)/2))}
+main{max-width:1120px;padding:0 32px}
+.hero{padding:84px 0 72px}
+h1{font-size:clamp(48px,3.9vw,58px);max-width:900px;margin-left:auto;margin-right:auto}
+.tool{max-width:760px}
+#status,#result{max-width:620px}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 32px;align-items:start}
+section:has(> details){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 22px;align-items:start}
+section:has(> details)>h2{grid-column:1/-1}
+.links{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.view:not(#v-home)>main{max-width:860px}
+}
+@media(min-width:1440px){
+header{padding-left:max(40px,calc((100% - 1240px)/2));padding-right:max(40px,calc((100% - 1240px)/2))}
+main{max-width:1240px}
+.tool{max-width:820px}
+#status,#result{max-width:680px}
+h1{font-size:clamp(56px,3.6vw,66px)}
+}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Pindro","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is Pindro free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Pindro is free to use, and you can download up to 30 videos or images per minute. If you reach the limit, just wait a minute and try again."}},{"@type":"Question","name":"Do I need to log in or install anything?","acceptedAnswer":{"@type":"Answer","text":"No. It works in your browser on phone and computer."}},{"@type":"Question","name":"What quality will I get?","acceptedAnswer":{"@type":"Answer","text":"You get the same quality as the original video or image. Whatever quality it has on Pinterest, that is the quality that is downloaded. It can be different for each video and image, because each one is saved in its own quality."}},{"@type":"Question","name":"Can I download private pins?","acceptedAnswer":{"@type":"Answer","text":"No. Only public pins can be downloaded."}},{"@type":"Question","name":"Does Pindro download both images and videos?","acceptedAnswer":{"@type":"Answer","text":"Yes. Pindro downloads both Pinterest images and videos. The steps are the same for both."}},{"@type":"Question","name":"Why is my download not working?","acceptedAnswer":{"@type":"Answer","text":"Check that the pin is public and that you copied the full link. Then try again. If it still does not work, write to us from the Contact Us page."}},{"@type":"Question","name":"Is Pindro safe to use?","acceptedAnswer":{"@type":"Answer","text":"Yes. You do not log in or give personal details, we do not store your links or files (your link is used only to fetch your file), and Pindro never asks you to install anything."}},{"@type":"Question","name":"Can I use Pindro on my phone?","acceptedAnswer":{"@type":"Answer","text":"Yes. Open Pindro in a supported mobile browser such as Chrome or Safari. The exact save location depends on your device and browser."}},{"@type":"Question","name":"Where do downloaded files go?","acceptedAnswer":{"@type":"Answer","text":"Most browsers save files to the device's Downloads folder. On iPhone, check the Files app. You can move a video to Photos using the share options if your device offers that choice."}},{"@type":"Question","name":"Why are some pins unavailable?","acceptedAnswer":{"@type":"Answer","text":"Private, deleted or restricted pins may not be accessible. Pinterest may also change how a particular pin is delivered, so some links may not work every time."}}]}]}</script></head><body>
 <header><a class="brand" href="/" aria-label="Pindro home"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NjAgNjYwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImEiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZjFjMjciLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlMjA2MTUiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0icyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2E4MDAwZiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2NmMDAxMCIvPjwvbGluZWFyR3JhZGllbnQ+PGNsaXBQYXRoIGlkPSJjIj48Y2lyY2xlIGN4PSIzMjcuMCIgY3k9IjMyNy4wIiByPSIzMTkuNSIvPjwvY2xpcFBhdGg+PC9kZWZzPjxjaXJjbGUgY3g9IjMyNy4wIiBjeT0iMzI3LjAiIHI9IjMxOS41IiBmaWxsPSJ1cmwoI2EpIi8+PGcgY2xpcC1wYXRoPSJ1cmwoI2MpIj48cGF0aCBkPSJNMzcyLjAgMTczLjAgTDExNzIuMCA5NDUuMCBMMTEzMC4wIDEyOTIuMCBMMzMwLjAgNTIwLjAgTDMzMC4wIDMwMC4wWiIgZmlsbD0idXJsKCNzKSIvPjwvZz48cGF0aCBkPSJNMzMzLjAgNTEwLjEgTDMxOS4wIDUwNy45IEwzMDUuMCA0OTguNSBMMTk3LjYgMzg2LjAgTDE5Mi45IDM3OS4wIEwxOTAuNiAzNzEuMCBMMTkxLjEgMzU3LjAgTDE5Ni4wIDM0Ny4wIEwyMDcuMCAzMzguMCBMMjE4LjAgMzM0LjggTDIzOC4wIDMzNC42IEwyNDcuMCAzMzYuNSBMMjU5LjAgMzQzLjggTDI3Ny4wIDM2MS4xIEwyODAuMCAzNjIuMSBMMjgyLjggMzYwLjAgTDI4NC4yIDM0OS4wIEwyODMuOCAxODYuMCBMMjg2LjAgMTc1LjYgTDI5MC4wIDE2Ny45IEwyOTguMCAxNjEuOSBMMzA3LjAgMTU5LjYgTDM1My4wIDE2MC40IEwzNjUuMCAxNjYuMCBMMzcyLjEgMTc2LjAgTDM3NC41IDE5MS4wIEwzNzQuNSAzNDkuMCBMMzc3LjAgMzYxLjAgTDM4MS40IDM2MS4wIEw0MDEuMCAzNDMuNyBMNDEzLjAgMzM2LjUgTDQyMS4wIDMzNC42IEw0MzkuMCAzMzQuNSBMNDQ5LjAgMzM2LjggTDQ2MC4zIDM0NC4wIEw0NjYuOSAzNTMuMCBMNDY5LjMgMzY0LjAgTDQ2Ny4yIDM3OC4wIEw0NTkuNCAzODkuMCBMMzU3LjAgNDk3LjAgTDM0NS4wIDUwNi4xIEwzMzMuMCA1MTAuMVoiIGZpbGw9IiNmZmYiLz48L3N2Zz4=" alt=""><span>Pin<b>dro</b></span></a><span class="pill">No sign-in needed</span></header>

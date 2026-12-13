@@ -264,7 +264,7 @@ function pickThumb(images) {
 const firstStr = (...a) => { for (const s of a) if (typeof s === 'string' && s.trim()) return s; return ''; };
 
 const emptyInfo = () => ({
-  isVideo: false, title: '', creator: '', duration: 0, thumb: '', imageUrl: '',
+  isVideo: false, title: '', descLine: '', creator: '', duration: 0, thumb: '', imageUrl: '',
   videoUrl: '', derivedList: [], fromNode: false
 });
 
@@ -274,6 +274,7 @@ function mergeInfo(a, b) {
   return {
     isVideo: a.isVideo || b.isVideo,
     title: a.title || b.title,
+    descLine: a.descLine || b.descLine,
     creator: a.creator || b.creator,
     duration: a.duration || b.duration,
     thumb: a.thumb || b.thumb,
@@ -289,6 +290,13 @@ function titleOf(node) {
   const meta = node && node.story_pin_data && node.story_pin_data.metadata;
   const t = firstStr(node.title, node.grid_title, node.closeup_unified_title, node.seo_title, meta && meta.pin_title);
   return String(t || '').replace(/\s*[|\u2013-]\s*Pinterest\s*$/i, '').trim();
+}
+
+// First line of the pin's own description (used only when the pin has no title at all).
+function descLineOf(node) {
+  const d = typeof (node && node.description) === 'string' ? node.description : '';
+  const line = d.split(/\r?\n/).map(s => s.trim()).find(Boolean) || '';
+  return clip(line, 300);
 }
 
 function extractFromNode(node) {
@@ -316,6 +324,7 @@ function extractFromNode(node) {
   info.fromNode = true;
   info.isVideo = !!(direct || hls || node.videos || node.is_video || node.story_pin_data || isVideoThumb(image) || isVideoThumb(thumb));
   info.title = clip(title, 300);
+  info.descLine = descLineOf(node);
   info.creator = clip(who.full_name || who.username || '', 80);
   info.duration = dur > 1000 ? Math.round(dur / 1000) : Math.round(dur);
   info.thumb = thumb || (direct && direct.thumb) || '';
@@ -549,8 +558,9 @@ async function getPin(id) {
 
   if (!info.title) {
     const w = await pWidget;
-    if (w.state === 'ok') { const wi = extractFromNode(w.node); if (wi.title) info.title = wi.title; }
+    if (w.state === 'ok') { const wi = extractFromNode(w.node); if (wi.title) info.title = wi.title; if (!info.descLine) info.descLine = wi.descLine; }
   }
+  if (!info.title && info.descLine) info.title = info.descLine;
 
   let data;
   if (videoUrl && mediaHostOk(videoUrl)) {
