@@ -25,7 +25,7 @@
 :root{--ink:#0a0a0a;--mute:#5f656b;--red:#e60023}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;background:#fff}
-body{font-family:"Inter","Helvetica Neue",Arial,sans-serif;color:var(--ink);line-height:1.65;-webkit-font-smoothing:antialiased;min-height:100vh;background-color:#fff;background-image:radial-gradient(130% 260px at 50% 0%,rgba(230,0,35,.24),transparent 72%),radial-gradient(130% 260px at 50% 100%,rgba(230,0,35,.19),transparent 72%),linear-gradient(90deg,rgba(230,0,35,.18) 0%,rgba(230,0,35,.05) 26%,rgba(230,0,35,.11) 50%,rgba(230,0,35,.05) 74%,rgba(230,0,35,.18) 100%);border-radius:0 0 16px 16px;box-shadow:0 4px 12px rgba(230,0,35,.10)}
+body{font-family:"Inter","Helvetica Neue",Arial,sans-serif;color:var(--ink);line-height:1.65;-webkit-font-smoothing:antialiased;min-height:100vh;background-color:#fff;background-image:radial-gradient(130% 260px at 50% 0%,rgba(230,0,35,.29),transparent 72%),radial-gradient(130% 260px at 50% 100%,rgba(230,0,35,.24),transparent 72%),linear-gradient(90deg,rgba(230,0,35,.23) 0%,rgba(230,0,35,.08) 26%,rgba(230,0,35,.16) 50%,rgba(230,0,35,.08) 74%,rgba(230,0,35,.23) 100%);border-radius:0 0 16px 16px;box-shadow:0 4px 12px rgba(230,0,35,.10)}
 a{color:inherit}
 :focus,:focus-visible{outline:none}
 *{-webkit-tap-highlight-color:transparent}
@@ -122,7 +122,7 @@ ol.steps .st b{display:block;font-weight:700;color:#0a0a0a}
 .result>*{transition:opacity .5s cubic-bezier(.22,.61,.36,1),transform .5s cubic-bezier(.22,.61,.36,1)}
 .result.pre>*{opacity:0;transform:translateY(14px)}
 .result>:nth-child(2){transition-delay:.08s}.result>:nth-child(3){transition-delay:.16s}.result>:nth-child(4){transition-delay:.24s}.result>:nth-child(5){transition-delay:.32s}
-@keyframes drop{from{opacity:0;transform:translateY(-40px)}to{opacity:1;transform:none}}
+
 
 
 
@@ -214,6 +214,8 @@ main{max-width:1240px}
 #status,#result{max-width:680px}
 h1{font-size:clamp(56px,3.6vw,66px)}
 }
+.credit{margin:36px 0 12px;padding-top:20px;border-top:1px solid rgba(230,0,35,.15);font-size:13px;line-height:1.7;color:#6b7076;text-align:center}
+.credit b{color:#0a0a0a;font-weight:600}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Pindro","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is Pindro free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Pindro is free to use, and you can download up to 30 videos or images per minute. If you reach the limit, just wait a minute and try again."}},{"@type":"Question","name":"Do I need to log in or install anything?","acceptedAnswer":{"@type":"Answer","text":"No. It works in your browser on phone and computer."}},{"@type":"Question","name":"What quality will I get?","acceptedAnswer":{"@type":"Answer","text":"You get the same quality as the original video or image. Whatever quality it has on Pinterest, that is the quality that is downloaded. It can be different for each video and image, because each one is saved in its own quality."}},{"@type":"Question","name":"Can I download private pins?","acceptedAnswer":{"@type":"Answer","text":"No. Only public pins can be downloaded."}},{"@type":"Question","name":"Does Pindro download both images and videos?","acceptedAnswer":{"@type":"Answer","text":"Yes. Pindro downloads both Pinterest images and videos. The steps are the same for both."}},{"@type":"Question","name":"Why is my download not working?","acceptedAnswer":{"@type":"Answer","text":"Check that the pin is public and that you copied the full link. Then try again. If it still does not work, write to us from the Contact Us page."}},{"@type":"Question","name":"Is Pindro safe to use?","acceptedAnswer":{"@type":"Answer","text":"Yes. You do not log in or give personal details, we do not store your links or files (your link is used only to fetch your file), and Pindro never asks you to install anything."}},{"@type":"Question","name":"Can I use Pindro on my phone?","acceptedAnswer":{"@type":"Answer","text":"Yes. Open Pindro in a supported mobile browser such as Chrome or Safari. The exact save location depends on your device and browser."}},{"@type":"Question","name":"Where do downloaded files go?","acceptedAnswer":{"@type":"Answer","text":"Most browsers save files to the device's Downloads folder. On iPhone, check the Files app. You can move a video to Photos using the share options if your device offers that choice."}},{"@type":"Question","name":"Why are some pins unavailable?","acceptedAnswer":{"@type":"Answer","text":"Private, deleted or restricted pins may not be accessible. Pinterest may also change how a particular pin is delivered, so some links may not work every time."}}]}]}</script></head><body>
 <header><a class="brand" href="/" aria-label="Pindro home"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NjAgNjYwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImEiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZjFjMjciLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlMjA2MTUiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0icyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2E4MDAwZiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2NmMDAxMCIvPjwvbGluZWFyR3JhZGllbnQ+PGNsaXBQYXRoIGlkPSJjIj48Y2lyY2xlIGN4PSIzMjcuMCIgY3k9IjMyNy4wIiByPSIzMTkuNSIvPjwvY2xpcFBhdGg+PC9kZWZzPjxjaXJjbGUgY3g9IjMyNy4wIiBjeT0iMzI3LjAiIHI9IjMxOS41IiBmaWxsPSJ1cmwoI2EpIi8+PGcgY2xpcC1wYXRoPSJ1cmwoI2MpIj48cGF0aCBkPSJNMzcyLjAgMTczLjAgTDExNzIuMCA5NDUuMCBMMTEzMC4wIDEyOTIuMCBMMzMwLjAgNTIwLjAgTDMzMC4wIDMwMC4wWiIgZmlsbD0idXJsKCNzKSIvPjwvZz48cGF0aCBkPSJNMzMzLjAgNTEwLjEgTDMxOS4wIDUwNy45IEwzMDUuMCA0OTguNSBMMTk3LjYgMzg2LjAgTDE5Mi45IDM3OS4wIEwxOTAuNiAzNzEuMCBMMTkxLjEgMzU3LjAgTDE5Ni4wIDM0Ny4wIEwyMDcuMCAzMzguMCBMMjE4LjAgMzM0LjggTDIzOC4wIDMzNC42IEwyNDcuMCAzMzYuNSBMMjU5LjAgMzQzLjggTDI3Ny4wIDM2MS4xIEwyODAuMCAzNjIuMSBMMjgyLjggMzYwLjAgTDI4NC4yIDM0OS4wIEwyODMuOCAxODYuMCBMMjg2LjAgMTc1LjYgTDI5MC4wIDE2Ny45IEwyOTguMCAxNjEuOSBMMzA3LjAgMTU5LjYgTDM1My4wIDE2MC40IEwzNjUuMCAxNjYuMCBMMzcyLjEgMTc2LjAgTDM3NC41IDE5MS4wIEwzNzQuNSAzNDkuMCBMMzc3LjAgMzYxLjAgTDM4MS40IDM2MS4wIEw0MDEuMCAzNDMuNyBMNDEzLjAgMzM2LjUgTDQyMS4wIDMzNC42IEw0MzkuMCAzMzQuNSBMNDQ5LjAgMzM2LjggTDQ2MC4zIDM0NC4wIEw0NjYuOSAzNTMuMCBMNDY5LjMgMzY0LjAgTDQ2Ny4yIDM3OC4wIEw0NTkuNCAzODkuMCBMMzU3LjAgNDk3LjAgTDM0NS4wIDUwNi4xIEwzMzMuMCA1MTAuMVoiIGZpbGw9IiNmZmYiLz48L3N2Zz4=" alt=""><span>Pin<b>dro</b></span></a><span class="pill">No sign-in needed</span></header>
@@ -360,7 +362,7 @@ h1{font-size:clamp(56px,3.6vw,66px)}
 <p>We may update this policy from time to time. The newest version is always on this page.</p>
 <h2>Contact</h2>
 <p>Questions about privacy? Visit our <a href="/contact-us">Contact Us</a> page.</p>
-</div></main></div>
+</div><p class="credit"><b>Pinterest</b> is a trademark of Pinterest, Inc. Pindro is an independent tool and is not affiliated with, sponsored by or endorsed by Pinterest. All pins, videos and images belong to their creators and to Pinterest. Full credit goes to Pinterest and to the creators who share their work there.</p></main></div>
 <div class="view" id="v-about-us"><main><div class="page"><a class="back" href="/">Back</a><h1>About Us</h1>
 <p>Pindro helps you save videos and images from Pinterest. Copy the pin link, paste it here, press Download. That is all.</p>
 <h2>What we do</h2>
@@ -430,7 +432,7 @@ h1{font-size:clamp(56px,3.6vw,66px)}
 <p>Sending a false claim may have legal consequences. We may stop access for anyone who keeps misusing the service to infringe copyright.</p>
 <h2>Language</h2>
 <p>Notices from any country are welcome, and we act on valid ones under the law that applies. You can write your notice in English or Hindi. This page is general information and is not legal advice.</p>
-</div></main></div>
+</div><p class="credit"><b>Pinterest</b> is a trademark of Pinterest, Inc. Pindro is an independent tool and is not affiliated with, sponsored by or endorsed by Pinterest. All pins, videos and images belong to their creators and to Pinterest. Full credit goes to Pinterest and to the creators who share their work there.</p></main></div>
 <div class="view" id="v-terms-of-use"><main><div class="page"><a class="back" href="/">Back</a><h1>Terms of Use</h1>
 <p>By using Pindro you agree to these terms. If you do not agree, please do not use the site.</p>
 <h2>The short version</h2>
@@ -475,7 +477,7 @@ h1{font-size:clamp(56px,3.6vw,66px)}
 <p>We read every message and reply as soon as we can. Some replies may take a few days. One message is enough, because sending it many times does not make us reply faster.</p>
 <h2>Language</h2>
 <p>You can write to us in English or Hindi.</p>
-</div></main></div>
+</div><p class="credit"><b>Pinterest</b> is a trademark of Pinterest, Inc. Pindro is an independent tool and is not affiliated with, sponsored by or endorsed by Pinterest. All pins, videos and images belong to their creators and to Pinterest. Full credit goes to Pinterest and to the creators who share their work there.</p></main></div>
 <div class="view" id="v-download-pinterest-video-iphone"><main><div class="page"><a class="back" href="/">Back</a><h1>How to Download Pinterest Videos on iPhone</h1>
 <p>Pinterest does not give you a simple Save Video button for other people's pins. The good news is that you do not need an app on your iPhone. Everything works in Safari, and the whole thing takes about a minute.</p>
 <h2>Step 1: Copy the pin link</h2>
@@ -605,6 +607,7 @@ function render(d){
   v.addEventListener('loadedmetadata',()=>setAR(v.videoWidth,v.videoHeight));
   v.addEventListener('error',showThumb);
   v.src=d.preview;pvb.appendChild(v);
+  if(window.IntersectionObserver){if(window.__vio)window.__vio.disconnect();window.__vio=new IntersectionObserver(function(es){es.forEach(function(e){if(e.intersectionRatio<0.5&&!v.paused)v.pause()})},{threshold:[0,.25,.5,.75,1]});window.__vio.observe(v)}
   const pb=el('button','pbtn');pb.type='button';pb.setAttribute('aria-label','Play video');
   pb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>';
   pb.onclick=()=>{v.muted=false;v.controls=true;pb.hidden=true;const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{pb.hidden=false;v.controls=false})};
@@ -672,13 +675,5 @@ b.addEventListener('click',function(e){var c=e.target&&e.target.getAttribute&&e.
 try{localStorage.setItem(K,c)}catch(x){}v=c;window.pindroConsent=c;b.hidden=true;
 dispatchEvent(new CustomEvent('pindro-consent',{detail:c}));
 if(c==='yes')loadAds();else if(was==='yes')location.reload()})})();
-</script>
-<script>
-(function(){var sy=0;
-addEventListener('touchstart',function(e){if(e.touches&&e.touches[0])sy=e.touches[0].clientY},{passive:true});
-addEventListener('touchmove',function(e){if(!e.touches||!e.touches[0])return;var dy=e.touches[0].clientY-sy;
- var atBottom=(window.pageYOffset+window.innerHeight)>=document.documentElement.scrollHeight-1;
- if(atBottom&&dy<0&&e.cancelable)e.preventDefault()},{passive:false});
-})();
 </script>
 </body></html>
