@@ -761,75 +761,15 @@ async function handleFile(req, res, url) {
 
 /* ---------- static files ---------- */
 const INDEX_PATH = path.join(ROOT, 'index.html');
-let BASE_HTML = '';
-let PAGES = {};            // page name -> { path, title, desc }
-let SITE_MODIFIED = '';    // date of the last change of index.html (for the sitemap)
-const pageCache = new Map(); // origin|page -> { raw, gz }
-
-const escAttr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const stripTags = s => String(s).replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
-
+let INDEX = null, INDEX_GZ = null;
 function loadIndex() {
-  BASE_HTML = fs.readFileSync(INDEX_PATH, 'utf8');
-  SITE_MODIFIED = fs.statSync(INDEX_PATH).mtime.toISOString().slice(0, 10);
-  pageCache.clear();
-
-  // The home page uses the title and description written in the page head.
-  const homeTitle = stripTags((BASE_HTML.match(/<title>([\s\S]*?)<\/title>/) || [, 'Pindro'])[1]);
-  const homeDesc = stripTags(((BASE_HTML.match(/<meta name="description" content="([^"]*)">/) || [, ''])[1]));
-  // The other pages use the same descriptions that the page itself uses.
-  let DESC = {};
-  const dm = BASE_HTML.match(/const DESC=(\{[\s\S]*?\});/);
-  if (dm) { try { DESC = new Function('return ' + dm[1])(); } catch (e) { DESC = {}; } }
-
-  PAGES = { home: { path: '/', title: homeTitle, desc: homeDesc } };
-  for (const name of VIEWS) {
-    const k = BASE_HTML.indexOf('id="v-' + name + '"');
-    let h1 = '';
-    if (k > 0) { const m = BASE_HTML.slice(k, k + 4000).match(/<h1[^>]*>([\s\S]*?)<\/h1>/); if (m) h1 = stripTags(m[1]); }
-    PAGES[name] = { path: '/' + name, title: (h1 || name) + ' \u2013 Pindro', desc: DESC[name] || homeDesc };
-  }
+  INDEX = fs.readFileSync(INDEX_PATH);
+  INDEX_GZ = zlib.gzipSync(INDEX, { level: 9 });
 }
 
-function originOf(req) {
-  const proto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase() === 'https' ? 'https' : (req.socket.encrypted ? 'https' : 'http');
-  let host = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim().toLowerCase();
-  if (!/^[a-z0-9.-]+(:\d{1,5})?$/.test(host)) host = 'localhost';
-  return proto + '://' + host;
-}
-
-function buildPage(name, origin) {
-  const meta = PAGES[name] || PAGES.home;
-  const url = origin + meta.path;
-  const title = escAttr(meta.title), desc = escAttr(meta.desc);
-  const sub = (re, val) => { html = html.replace(re, () => val); };
-  let html = BASE_HTML;
-  sub(/<title>[\s\S]*?<\/title>/, '<title>' + title.replace(/&quot;/g, '"') + '</title>');
-  sub(/<meta name="description" content="[^"]*">/, '<meta name="description" content="' + desc + '">');
-  sub(/<link rel="canonical" href="[^"]*">/, '<link rel="canonical" href="' + escAttr(url) + '">');
-  sub(/<meta property="og:url" content="[^"]*">/, '<meta property="og:url" content="' + escAttr(url) + '">');
-  sub(/<meta property="og:title" content="[^"]*">/, '<meta property="og:title" content="' + title + '">');
-  sub(/<meta property="og:description" content="[^"]*">/, '<meta property="og:description" content="' + desc + '">');
-  sub(/<meta name="twitter:title" content="[^"]*">/, '<meta name="twitter:title" content="' + title + '">');
-  sub(/<meta name="twitter:description" content="[^"]*">/, '<meta name="twitter:description" content="' + desc + '">');
-  sub(/<meta name="twitter:card" content="summary">/, '<meta name="twitter:card" content="summary_large_image">');
-  const img = escAttr(origin + '/og-image.png');
-  sub(/<\/head>/, '<meta property="og:image" content="' + img + '">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="Pindro: Pinterest videos and images downloader">\n<meta name="twitter:image" content="' + img + '">\n</head>');
-  return html;
-}
-
-function sendIndex(req, res, name) {
-  const origin = originOf(req);
-  const key = origin + '|' + name;
-  let page = pageCache.get(key);
-  if (!page) {
-    const raw = Buffer.from(buildPage(name, origin), 'utf8');
-    page = { raw, gz: zlib.gzipSync(raw, { level: 9 }) };
-    pageCache.set(key, page);
-    if (pageCache.size > 200) pageCache.delete(pageCache.keys().next().value);
-  }
+function sendIndex(req, res) {
   const gz = /\bgzip\b/.test(req.headers['accept-encoding'] || '');
-  const body = gz ? page.gz : page.raw;
+  const body = gz ? INDEX_GZ : INDEX;
   const h = {
     'Content-Type': 'text/html; charset=utf-8',
     'Content-Length': body.length,
@@ -840,17 +780,6 @@ function sendIndex(req, res, name) {
   if (gz) h['Content-Encoding'] = 'gzip';
   res.writeHead(200, h);
   res.end(req.method === 'HEAD' ? undefined : body);
-}
-
-function sendText(req, res, type, body, cacheCtl) {
-  const buf = Buffer.from(body, 'utf8');
-  res.writeHead(200, { 'Content-Type': type, 'Content-Length': buf.length, 'Cache-Control': cacheCtl || 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff' });
-  res.end(req.method === 'HEAD' ? undefined : buf);
-}
-
-function sitemapXml(origin) {
-  const urls = Object.keys(PAGES).map(name => '<url><loc>' + escAttr(origin + PAGES[name].path) + '</loc><lastmod>' + SITE_MODIFIED + '</lastmod></url>');
-  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.join('\n') + '\n</urlset>\n';
 }
 
 function sendStatic(req, res, file, type, cacheCtl) {
@@ -868,7 +797,7 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'POST' && p === '/api/download') return await handleDownload(req, res);
     if (req.method === 'GET' && p === '/api/file') return await handleFile(req, res, url);
-    if (req.method === 'GET' && p === '/api/check' && process.env.PINDRO_DEBUG === '1') {
+    if (req.method === 'GET' && p === '/api/check') {
       if (checkLimited(clientIp(req))) return json(res, 429, { error: MSG.rate });
       const raw = String(url.searchParams.get('u') || '').slice(0, 2048).trim();
       let id = /^\d{5,}$/.test(raw) ? raw : null;
@@ -881,18 +810,12 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'GET' || req.method === 'HEAD') {
       if (p === '/healthz') { res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end('ok'); }
-      if (p === '/') return sendIndex(req, res, 'home');
-      if (VIEWS.has(p.slice(1))) return sendIndex(req, res, p.slice(1));
+      if (p === '/' || VIEWS.has(p.slice(1))) return sendIndex(req, res);
       if (p === '/favicon.png') return sendStatic(req, res, 'favicon.png', 'image/png', 'public, max-age=86400');
-      if (p === '/robots.txt') return sendText(req, res, 'text/plain; charset=utf-8', 'User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ' + originOf(req) + '/sitemap.xml\n');
-      if (p === '/sitemap.xml') return sendText(req, res, 'application/xml; charset=utf-8', sitemapXml(originOf(req)));
-      if (p === '/ads.txt') {
-        // After AdSense approval, put your own ads.txt file next to server.js. It is served here as it is.
-        let body = '# ads.txt: add the Google AdSense line here after your account is approved.\n';
-        try { body = fs.readFileSync(path.join(ROOT, 'ads.txt'), 'utf8'); } catch (e) { /* no file yet */ }
-        return sendText(req, res, 'text/plain; charset=utf-8', body, 'public, max-age=600');
+      if (p === '/robots.txt') {
+        res.writeHead(200, { 'Content-Type': 'text/plain' });
+        return res.end('User-agent: *\nAllow: /\nDisallow: /api/\n');
       }
-      if (p === '/og-image.png') return sendStatic(req, res, 'og-image.png', 'image/png', 'public, max-age=86400');
     }
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Not found');
